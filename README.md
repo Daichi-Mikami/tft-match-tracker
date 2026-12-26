@@ -1,17 +1,30 @@
-# sample_app
+# TFT戦績管理アプリ
 
-A new Flutter project.
+Teamfight Tactics（TFT）の試合結果を記録する、Flutter製のスマホアプリです。
+Flutter学習の一環として開発しています。
 
-## Getting Started
+## できること
 
-This project is a starting point for a Flutter application.
+- 試合の記録（構成名・順位・LP増減）
+- 記録した試合の一覧表示
+- 平均順位・Top4率・LP合計の自動集計
+- 間違えた試合の削除
+- 試合データを端末内に保存（アプリを再起動しても消えません）
 
-A few resources to get you started if this is your first Flutter project:
+## 使っている技術
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter / Dart
+- shared_preferences（端末内へのデータ保存）
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 動かし方
+
+```bash
+flutter pub get
+flutter run
+```
+
+## 今後追加したいこと
+
+- 試合日やメモの記録
+- 構成ごとの成績集計
+- 見た目の改善
