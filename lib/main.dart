@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,6 +35,7 @@ class _MatchListPageState extends State<MatchListPage> {
   final compositionController = TextEditingController();
   final placementController = TextEditingController();
   final lpController = TextEditingController();
+
   double get averagePlacement {
     if (matches.isEmpty) {
       return 0;
@@ -52,6 +56,53 @@ class _MatchListPageState extends State<MatchListPage> {
     return total;
   }
 
+  double get top4Rate {
+    if (matches.isEmpty) {
+      return 0;
+    }
+
+    int top4Count = 0;
+    for (final match in matches) {
+      if (match.placement <= 4) {
+        top4Count++;
+      }
+    }
+    return top4Count / matches.length * 100;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    loadMatches();
+  }
+
+  Future<void> loadMatches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString('matches');
+
+    if (saved == null) {
+      await saveMatches();
+      return;
+    }
+
+    final decoded = jsonDecode(saved) as List;
+    setState(() {
+      matches
+        ..clear()
+        ..addAll(
+          decoded.map(
+            (item) => MatchResult.fromJson(item as Map<String, dynamic>),
+          ),
+        );
+    });
+  }
+
+  Future<void> saveMatches() async {
+    final prefs = await SharedPreferences.getInstance();
+    final encoded = jsonEncode(matches.map((m) => m.toJson()).toList());
+    await prefs.setString('matches', encoded);
+  }
+
   void addMatch() {
     final composition = compositionController.text.trim();
     final placement = int.tryParse(placementController.text);
@@ -64,6 +115,7 @@ class _MatchListPageState extends State<MatchListPage> {
     setState(() {
       matches.add(MatchResult(composition, placement, lpChange));
     });
+    saveMatches();
 
     compositionController.clear();
     placementController.clear();
@@ -89,7 +141,7 @@ class _MatchListPageState extends State<MatchListPage> {
             child: Column(
               children: [
                 Text(
-                  '平均順位 ${averagePlacement.toStringAsFixed(1)}位　LP合計 $totalLp',
+                  '平均順位 ${averagePlacement.toStringAsFixed(1)}位　Top4率 ${top4Rate.toStringAsFixed(1)}%　LP合計 $totalLp',
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -145,6 +197,7 @@ class _MatchListPageState extends State<MatchListPage> {
                           setState(() {
                             matches.removeAt(index);
                           });
+                          saveMatches();
                         },
                       ),
                     ],
@@ -165,4 +218,20 @@ class MatchResult {
   int lpChange;
 
   MatchResult(this.composition, this.placement, this.lpChange);
+
+  Map<String, dynamic> toJson() {
+    return {
+      'composition': composition,
+      'placement': placement,
+      'lpChange': lpChange,
+    };
+  }
+
+  factory MatchResult.fromJson(Map<String, dynamic> json) {
+    return MatchResult(
+      json['composition'] as String,
+      json['placement'] as int,
+      json['lpChange'] as int,
+    );
+  }
 }
